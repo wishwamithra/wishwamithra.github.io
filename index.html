@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Greenhouse Connect — remote climate monitoring and automation for commercial greenhouses. Interactive product demonstration with simulated data.">
+  <title>Greenhouse Connect · Product demo</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <script defer src="assets/js/icons.js"></script>
+  <script defer src="assets/js/engine.js"></script>
+  <script defer src="assets/js/chart.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to dashboard</a>
+
+<div class="app">
+  <!-- ============ Sidebar (desktop) ============ -->
+  <aside class="sidebar" aria-label="Primary">
+    <a class="brand" href="#overview">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M5 27h22M8 27V14l8-6 8 6v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 23v-6m0 0c0-2.6 2-4.6 4.6-4.6 0 2.6-2 4.6-4.6 4.6Zm0 2c0-2.2-1.8-4-4-4 0 2.2 1.8 4 4 4Z" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text"><strong>Greenhouse Connect</strong><span>Climate monitoring</span></span>
+    </a>
+    <nav class="side-nav" id="sideNav">
+      <a href="#overview" data-nav="overview"><span class="nav-ic" data-icon="layout-dashboard"></span>Overview</a>
+      <a href="#equipment" data-nav="equipment"><span class="nav-ic" data-icon="power"></span>Equipment</a>
+      <a href="#automation" data-nav="automation"><span class="nav-ic" data-icon="workflow"></span>Automation</a>
+      <a href="#schedules" data-nav="schedules"><span class="nav-ic" data-icon="calendar-clock"></span>Schedules</a>
+      <a href="#alerts" data-nav="alerts"><span class="nav-ic" data-icon="bell"></span>Alerts <span class="nav-count" id="navAlertCount" hidden></span></a>
+    </nav>
+    <div class="side-demo">
+      <div class="demo-tag"><span class="nav-ic" data-icon="flask-conical"></span>Demo environment</div>
+      <p>All readings are simulated. No physical equipment is connected.</p>
+      <button type="button" class="btn btn-secondary btn-block" data-open-sim><span class="nav-ic" data-icon="activity"></span>Simulation console</button>
+      <button type="button" class="btn btn-ghost btn-block" data-reset><span class="nav-ic" data-icon="rotate-ccw"></span>Reset demo</button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <!-- ============ Top bar ============ -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <a class="brand brand-compact" href="#overview" aria-label="Greenhouse Connect">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M5 27h22M8 27V14l8-6 8 6v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 23v-6m0 0c0-2.6 2-4.6 4.6-4.6 0 2.6-2 4.6-4.6 4.6Zm0 2c0-2.2-1.8-4-4-4 0 2.2 1.8 4 4 4Z" fill="currentColor"/></svg>
+          </span>
+          <strong>Greenhouse Connect</strong>
+        </a>
+        <div class="gh-switch" id="ghTabs" role="group" aria-label="Select greenhouse"></div>
+        <div class="topbar-actions">
+          <span class="gw-status" id="gatewayStatus" role="status"></span>
+          <button type="button" class="icon-btn" id="bellBtn" aria-label="Alerts"><span data-icon="bell"></span><span class="badge-dot" id="bellCount" hidden></span></button>
+          <button type="button" class="btn btn-sim" data-open-sim aria-label="Open simulation console"><span data-icon="flask-conical"></span><span class="hide-sm">Simulate</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <!-- ============ Overview ============ -->
+      <section id="overview" class="section" aria-labelledby="ghTitle">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow" id="ghEyebrow"></p>
+            <h1 id="ghTitle">Greenhouse 1</h1>
+            <p class="page-meta" id="ghMeta"></p>
+          </div>
+          <div class="report-chip" id="reportChip" role="status" aria-live="off"></div>
+        </div>
+
+        <div id="insight"></div>
+
+        <div class="kpis" id="kpis" aria-label="Current conditions"></div>
+
+        <div class="history" id="history" aria-hidden="true">
+          <div class="history-clip">
+            <div class="card history-card" id="historyCard" role="region" aria-labelledby="historyTitle">
+              <div class="history-head">
+                <div class="history-title">
+                  <span class="metric-ic" id="historyIcon"></span>
+                  <div>
+                    <h2 id="historyTitle">History</h2>
+                    <p class="muted" id="historySub"></p>
+                  </div>
+                </div>
+                <div class="history-tools">
+                  <div class="seg" id="rangeSeg" role="radiogroup" aria-label="Time range">
+                    <button type="button" role="radio" data-range="24h" aria-checked="true">24 hours</button>
+                    <button type="button" role="radio" data-range="7d" aria-checked="false">7 days</button>
+                    <button type="button" role="radio" data-range="30d" aria-checked="false">30 days</button>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="closeHistory"><span data-icon="x"></span>Close</button>
+                </div>
+              </div>
+              <div class="legend" id="legend" role="group" aria-label="Show or hide sensor series"></div>
+              <div class="chart-box" id="chart"></div>
+              <p class="chart-help muted"><span data-icon="info"></span>Hover or drag across the chart for exact values. Focus the chart and use the arrow keys to step through readings. Shaded bands are night hours.</p>
+              <div class="stats" id="stats"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-split">
+          <section class="card" aria-labelledby="diagramTitle">
+            <div class="card-head">
+              <div>
+                <h2 id="diagramTitle">Greenhouse layout</h2>
+                <p class="muted" id="diagramSub">Top view · sensor positions and airflow</p>
+              </div>
+              <div class="diagram-legend" aria-hidden="true">
+                <span><i class="sw sw-cool"></i>Cooler</span><span><i class="sw sw-hot"></i>Warmer</span>
+              </div>
+            </div>
+            <div id="diagram" class="diagram"></div>
+          </section>
+
+          <section class="card alerts-card" id="alerts" aria-labelledby="alertsTitle">
+            <div class="card-head">
+              <div>
+                <h2 id="alertsTitle">Alerts &amp; notifications</h2>
+                <p class="muted" id="alertsSub"></p>
+              </div>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Alerts view">
+              <button type="button" role="tab" id="tabActive" aria-controls="panelActive" aria-selected="true">Active <span class="tab-count" id="activeCount">0</span></button>
+              <button type="button" role="tab" id="tabLog" aria-controls="panelLog" aria-selected="false" tabindex="-1">Activity log</button>
+            </div>
+            <div class="tab-panel" id="panelActive" role="tabpanel" aria-labelledby="tabActive"></div>
+            <div class="tab-panel" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ============ Equipment ============ -->
+      <section id="equipment" class="section" aria-labelledby="equipTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="equipTitle">Equipment control</h2>
+            <p class="muted">Switch equipment remotely. A manual change pauses automation for that device until you resume it.</p>
+          </div>
+          <div class="mode-key" aria-hidden="true">
+            <span class="mode mode-auto"><span data-icon="bot"></span>Automatic</span>
+            <span class="mode mode-override"><span data-icon="hand"></span>Manual override</span>
+          </div>
+        </div>
+        <div class="equip-grid" id="equipGrid"></div>
+      </section>
+
+      <!-- ============ Automation ============ -->
+      <section id="automation" class="section" aria-labelledby="autoTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="autoTitle">Automation rules</h2>
+            <p class="muted">Rules evaluate every sensor report. Separate on and off thresholds (hysteresis) stop equipment from switching rapidly.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="addRule"><span data-icon="plus"></span>New rule</button>
+        </div>
+        <div class="card list-card" id="rulesList"></div>
+      </section>
+
+      <!-- ============ Schedules ============ -->
+      <section id="schedules" class="section" aria-labelledby="schedTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="schedTitle">Equipment schedules</h2>
+            <p class="muted">Timed runs for irrigation, lighting and other equipment. A rule that is actively triggered takes priority over a schedule.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="addSched"><span data-icon="plus"></span>New schedule</button>
+        </div>
+        <div class="card list-card" id="schedList"></div>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-demo"><span data-icon="flask-conical"></span><span><strong>Product demonstration.</strong> All sensor readings, equipment states and alerts are simulated in your browser. No physical equipment is connected. Your settings are saved on this device only.</span></div>
+        <div class="footer-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-open-sim><span data-icon="activity"></span>Simulation console</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-reset><span data-icon="rotate-ccw"></span>Reset demo</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<!-- ============ Rule editor ============ -->
+<dialog class="modal" id="ruleDialog" aria-labelledby="ruleDialogTitle">
+  <form method="dialog" id="ruleForm" novalidate>
+    <div class="modal-head">
+      <div>
+        <h2 id="ruleDialogTitle">New automation rule</h2>
+        <p class="muted" id="ruleDialogSub"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="x"></span></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="rName">Rule name</label>
+        <input id="rName" name="name" type="text" maxlength="48" autocomplete="off" required>
+        <p class="field-error" id="rNameErr" hidden></p>
+      </div>
+      <fieldset class="field">
+        <legend>Measurement</legend>
+        <div class="seg seg-full" id="rMetric" role="radiogroup" aria-label="Measurement">
+          <button type="button" role="radio" data-metric="temp">Temperature</button>
+          <button type="button" role="radio" data-metric="humidity">Humidity</button>
+          <button type="button" role="radio" data-metric="light">Light</button>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="rSource">Sensor source</label>
+        <select id="rSource" name="source"></select>
+        <p class="field-help">Maximum reading catches a hot spot that an average can hide.</p>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="rDevice">Equipment</label>
+          <select id="rDevice" name="device"></select>
+        </div>
+        <div class="field">
+          <label for="rAction">Action</label>
+          <select id="rAction" name="action"><option value="on">Turn ON</option><option value="off">Turn OFF</option></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="rOp">When reading</label>
+          <select id="rOp" name="op"><option value="above">Rises above</option><option value="below">Falls below</option></select>
+        </div>
+        <div class="field">
+          <label for="rTrigger">Trigger threshold</label>
+          <div class="input-unit"><input id="rTrigger" name="trigger" type="number" inputmode="decimal" required><span class="unit" data-unit></span></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="rRelease" id="rReleaseLabel">Return when reading falls below</label>
+        <div class="input-unit"><input id="rRelease" name="release" type="number" inputmode="decimal" required aria-describedby="rReleaseHelp"><span class="unit" data-unit></span></div>
+        <p class="field-help" id="rReleaseHelp"></p>
+        <p class="field-error" id="rReleaseErr" hidden></p>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="rWindowOn"><span>Only run between certain hours</span></label>
+        <div class="field-row" id="rWindow" hidden>
+          <div class="field"><label for="rWinStart">From</label><input id="rWinStart" type="time" value="06:00"></div>
+          <div class="field"><label for="rWinEnd">Until</label><input id="rWinEnd" type="time" value="20:00"></div>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="rEnabled" checked><span>Rule enabled</span></label>
+      <div class="preview" id="rPreview" aria-live="polite"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-danger-ghost" id="rDelete" hidden><span data-icon="trash-2"></span>Delete</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" id="rSave">Save rule</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ Schedule editor ============ -->
+<dialog class="modal" id="schedDialog" aria-labelledby="schedDialogTitle">
+  <form method="dialog" id="schedForm" novalidate>
+    <div class="modal-head">
+      <div>
+        <h2 id="schedDialogTitle">New schedule</h2>
+        <p class="muted" id="schedDialogSub"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close aria-label="Close"><span data-icon="x"></span></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="sDevice">Equipment</label>
+        <select id="sDevice"></select>
+      </div>
+      <fieldset class="field">
+        <legend>Days</legend>
+        <div class="day-picks" id="sDays"></div>
+        <div class="quick-days">
+          <button type="button" class="link-btn" data-days="0,1,2,3,4,5,6">Every day</button>
+          <button type="button" class="link-btn" data-days="1,2,3,4,5">Weekdays</button>
+          <button type="button" class="link-btn" data-days="0,6">Weekends</button>
+        </div>
+        <p class="field-error" id="sDaysErr" hidden></p>
+      </fieldset>
+      <div class="field-row">
+        <div class="field"><label for="sStart">Start time</label><input id="sStart" type="time" required></div>
+        <div class="field"><label for="sStop">Stop time</label><input id="sStop" type="time" required></div>
+      </div>
+      <p class="field-error" id="sTimeErr" hidden></p>
+      <label class="check"><input type="checkbox" id="sEnabled" checked><span>Schedule enabled</span></label>
+      <div class="preview" id="sPreview" aria-live="polite"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-danger-ghost" id="sDelete" hidden><span data-icon="trash-2"></span>Delete</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Save schedule</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ Confirm ============ -->
+<dialog class="modal modal-sm" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+  <div class="modal-head"><h2 id="confirmTitle">Are you sure?</h2></div>
+  <div class="modal-body"><p id="confirmMsg"></p></div>
+  <div class="modal-foot">
+    <span class="spacer"></span>
+    <button type="button" class="btn btn-secondary" id="confirmCancel">Cancel</button>
+    <button type="button" class="btn btn-danger" id="confirmOk">Delete</button>
+  </div>
+</dialog>
+
+<!-- ============ Simulation console (non-modal) ============ -->
+<dialog class="sim-panel" id="simPanel" aria-labelledby="simTitle">
+  <div class="sim-head">
+    <div>
+      <p class="eyebrow eyebrow-gold"><span data-icon="flask-conical"></span>Demo only</p>
+      <h2 id="simTitle">Simulation console</h2>
+      <p class="muted" id="simSub"></p>
+    </div>
+    <button type="button" class="icon-btn" id="simClose" aria-label="Close simulation console"><span data-icon="x"></span></button>
+  </div>
+  <div class="sim-body">
+    <h3 class="sim-h">Scenarios</h3>
+    <div class="sim-list" id="simList"></div>
+    <h3 class="sim-h">Report interval</h3>
+    <div class="seg seg-full" id="speedSeg" role="radiogroup" aria-label="Report interval">
+      <button type="button" role="radio" data-speed="fast">Accelerated · 10 s</button>
+      <button type="button" role="radio" data-speed="realtime">Real time · 2 min</button>
+    </div>
+    <p class="field-help">Real hardware reports every 2 minutes. Accelerated mode lets you watch automation respond in seconds.</p>
+    <div class="sim-actions">
+      <button type="button" class="btn btn-secondary" id="simReport"><span data-icon="refresh-cw"></span>Send report now</button>
+      <button type="button" class="btn btn-ghost" id="simClear"><span data-icon="rotate-ccw"></span>Clear scenarios</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>
